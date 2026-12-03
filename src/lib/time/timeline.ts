@@ -25,6 +25,10 @@ function daysInUtcMonth(date: Date): number {
 export function unitsBetween(from: Date, to: Date, granularity: Granularity): number {
   const ms = to.getTime() - from.getTime();
   switch (granularity) {
+    case 'second':
+      return ms / 1000;
+    case 'minute':
+      return ms / 60_000;
     case 'hour':
       return ms / 3_600_000;
     case 'day':

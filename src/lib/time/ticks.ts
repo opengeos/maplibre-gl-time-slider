@@ -47,6 +47,18 @@ interface TickStep {
  * leap years.
  */
 const TICK_LADDER: TickStep[] = [
+  { unit: 'second', multiple: 1 },
+  { unit: 'second', multiple: 2 },
+  { unit: 'second', multiple: 5 },
+  { unit: 'second', multiple: 10 },
+  { unit: 'second', multiple: 15 },
+  { unit: 'second', multiple: 30 },
+  { unit: 'minute', multiple: 1 },
+  { unit: 'minute', multiple: 2 },
+  { unit: 'minute', multiple: 5 },
+  { unit: 'minute', multiple: 10 },
+  { unit: 'minute', multiple: 15 },
+  { unit: 'minute', multiple: 30 },
   { unit: 'hour', multiple: 1 },
   { unit: 'hour', multiple: 2 },
   { unit: 'hour', multiple: 3 },
@@ -76,6 +88,8 @@ const TICK_LADDER: TickStep[] = [
  * spacing. Placement itself always walks real calendar boundaries.
  */
 const MEAN_UNIT_MS: Record<Granularity, number> = {
+  second: 1000,
+  minute: 60_000,
   hour: 3_600_000,
   day: 86_400_000,
   // Mean Gregorian month and year (365.2425 days), so long spans pick a rung
@@ -92,25 +106,29 @@ function stepMs(step: TickStep): number {
 }
 
 /**
- * Which rungs can divide one another exactly. Hours divide days and months
- * divide years, but no whole number of days makes up a calendar month, so the
+ * Which rungs can divide one another exactly. Seconds, minutes, hours and
+ * days divide one another, and months divide years, but no whole number of days makes up a calendar month, so the
  * two families never mix.
  */
 function familyOf(unit: Granularity): 'time' | 'calendar' {
-  return unit === 'hour' || unit === 'day' ? 'time' : 'calendar';
+  return unit === 'month' || unit === 'year' ? 'calendar' : 'time';
 }
 
 /**
- * A rung's size in its family's base unit: hours for the time family, months
+ * A rung's size in its family's base unit: seconds for the time family, months
  * for the calendar one. Exact, unlike the mean-length estimates used for
  * spacing, so divisibility between rungs can be tested with a modulo.
  */
 function familySize(step: TickStep): number {
   switch (step.unit) {
-    case 'hour':
+    case 'second':
       return step.multiple;
+    case 'minute':
+      return step.multiple * 60;
+    case 'hour':
+      return step.multiple * 3600;
     case 'day':
-      return step.multiple * 24;
+      return step.multiple * 86_400;
     case 'month':
       return step.multiple;
     case 'year':
@@ -183,7 +201,7 @@ function floorToMultiple(date: Date, unit: Granularity, multiple: number): Date 
     const aligned = Math.floor(month / multiple) * multiple;
     return new Date(Date.UTC(Math.floor(aligned / 12), aligned % 12, 1));
   }
-  const unitMs = unit === 'day' ? 86_400_000 : 3_600_000;
+  const unitMs = MEAN_UNIT_MS[unit];
   return new Date(Math.floor(floored.getTime() / (multiple * unitMs)) * multiple * unitMs);
 }
 
@@ -238,11 +256,14 @@ function majorLabel(date: Date, step: TickStep, previous: Date | undefined): str
       const newYear = !previous || previous.getUTCFullYear() !== date.getUTCFullYear();
       return formatDate(date, newYear ? 'MMM DD YYYY' : 'MMM DD');
     }
+    case 'second':
+    case 'minute':
     case 'hour': {
       const newDay =
         !previous ||
         floorToGranularity(previous, 'day').getTime() !== floorToGranularity(date, 'day').getTime();
-      return formatDate(date, newDay ? 'MMM DD HH:00' : 'HH:00');
+      const time = step.unit === 'second' ? 'HH:mm:ss' : step.unit === 'minute' ? 'HH:mm' : 'HH:00';
+      return formatDate(date, newDay ? `MMM DD ${time}` : time);
     }
   }
 }

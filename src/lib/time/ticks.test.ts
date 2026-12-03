@@ -82,6 +82,35 @@ describe('generateTicks', () => {
     expect(labels).toContain('12:00');
   });
 
+  it('labels a minute axis with clock times and carries the day at midnight', () => {
+    const ticks = generateTicks(d('2026-01-01T23:00:00Z'), d('2026-01-02T01:00:00Z'), 'minute', 12);
+    const labels = labelsOf(ticks);
+    expect(labels[0]).toBe('Jan 01 23:00');
+    expect(labels).toContain('Jan 02 00:00');
+    expect(labels.some((l) => /^\d\d:\d\d$/.test(l ?? ''))).toBe(true);
+    // Rungs are minute-aligned and never finer than the granularity.
+    expect(ticks.every((t) => t.date.getUTCSeconds() === 0)).toBe(true);
+  });
+
+  it('labels a second axis with HH:mm:ss and aligns ticks to the step', () => {
+    const ticks = generateTicks(d('2026-01-01T00:00:00Z'), d('2026-01-01T00:02:00Z'), 'second', 8);
+    const majors = ticks.filter((t) => t.major);
+    expect(majors[0].label).toBe('Jan 01 00:00:00');
+    expect(majors[1].label).toMatch(/^00:\d\d:\d\d$/);
+    expect(majors.every((t) => t.date.getUTCSeconds() % 15 === 0)).toBe(true);
+    expect(ticks.length).toBeLessThanOrEqual(40);
+  });
+
+  it('does not offer second rungs on a minute axis', () => {
+    const ticks = generateTicks(
+      d('2026-01-01T00:00:00Z'),
+      d('2026-01-01T00:10:00Z'),
+      'minute',
+      400
+    );
+    expect(ticks.every((t) => t.date.getUTCSeconds() === 0)).toBe(true);
+  });
+
   it('emits one tick per year for year granularity with no minors', () => {
     const ticks = generateTicks(d('2020-01-01T00:00:00Z'), d('2023-01-01T00:00:00Z'), 'year');
     expect(ticks.every((t) => t.major)).toBe(true);
