@@ -131,6 +131,11 @@ describe('TimeSliderControl state', () => {
     expect(control.getGranularities()).toEqual(['second', 'minute', 'day']);
   });
 
+  it('adds an active sub-hour granularity to the default pills', () => {
+    const { control } = mount({ granularity: 'minute' });
+    expect(control.getGranularities()).toEqual(['minute', 'hour', 'day', 'month', 'year']);
+  });
+
   it('uses an explicit dateFormat over the granularity default', () => {
     const control = new TimeSliderControl({ ...BASE, granularity: 'hour', dateFormat: 'YYYY' });
     expect(control.getDateFormat()).toBe('YYYY');

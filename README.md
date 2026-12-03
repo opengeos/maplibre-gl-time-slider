@@ -410,7 +410,7 @@ Main control class implementing MapLibre's `IControl` interface.
 | `dates` | `Array<Date \| string \| number>` | - | Explicit dates to step through, for irregularly spaced data — see [Irregular dates](#irregular-dates-hiding-no-data-steps) |
 | `interval` | `number` | `1` | Steps between marker positions: granularity units, or entries of `dates` |
 | `granularity` | `'second' \| 'minute' \| 'hour' \| 'day' \| 'month' \| 'year'` | `'day'` | Active granularity. `interval` counts these units, so `granularity: 'minute'` with `interval: 5` steps every 5 minutes |
-| `granularities` | `Granularity[]` | `['hour', 'day', 'month', 'year']` | Granularities offered as zoom pills. Add `'minute'` / `'second'` (pills `m` / `s`) to opt in to sub-hour steps |
+| `granularities` | `Granularity[]` | `['hour', 'day', 'month', 'year']`, plus the active `granularity` | Granularities offered as zoom pills. Add `'minute'` / `'second'` (pills `m` / `s`) to opt in to sub-hour steps |
 | `initialDate` | `Date \| string` | `startDate` | Date the marker starts at |
 | `speed` | `number` | `1000` | Playback speed in ms per step |
 | `loop` | `boolean` | `true` | Whether playback loops |

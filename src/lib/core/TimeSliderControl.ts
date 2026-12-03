@@ -194,7 +194,11 @@ export class TimeSliderControl implements IControl, DockController {
     this._state.currentDate = this._scale.snap(initial);
 
     this._options = {
-      granularities: options.granularities ?? DEFAULT_GRANULARITIES,
+      // The default pills leave out the sub-hour units, but always offer the
+      // active one so a `granularity: 'minute'` timeline shows its own pill.
+      granularities:
+        options.granularities ??
+        GRANULARITIES.filter((g) => g === granularity || DEFAULT_GRANULARITIES.includes(g)),
       dateFormat: options.dateFormat,
       theme: options.theme ?? 'auto',
       className: options.className,

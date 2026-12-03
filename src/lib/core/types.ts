@@ -427,7 +427,8 @@ export interface TimeSliderOptions {
 
   /**
    * Granularities offered as zoom pills.
-   * @default ['hour', 'day', 'month', 'year']
+   * @default ['hour', 'day', 'month', 'year'], plus the active granularity
+   *   when it is `'minute'` or `'second'`
    */
   granularities?: Granularity[];
 
