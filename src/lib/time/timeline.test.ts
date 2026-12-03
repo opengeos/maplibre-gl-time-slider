@@ -131,6 +131,11 @@ describe('unitsBetween', () => {
     expect(unitsBetween(d('2024-01-01T00:00:00Z'), d('2024-01-01T06:00:00Z'), 'hour')).toBe(6);
   });
 
+  it('measures minutes and seconds exactly', () => {
+    expect(unitsBetween(d('2024-01-01T00:00:00Z'), d('2024-01-01T01:30:00Z'), 'minute')).toBe(90);
+    expect(unitsBetween(d('2024-01-01T00:00:00Z'), d('2024-01-01T00:02:00Z'), 'second')).toBe(120);
+  });
+
   it('measures whole months and years', () => {
     expect(unitsBetween(d('2024-01-01T00:00:00Z'), d('2024-04-01T00:00:00Z'), 'month')).toBe(3);
     expect(unitsBetween(d('2020-01-01T00:00:00Z'), d('2023-01-01T00:00:00Z'), 'year')).toBe(3);

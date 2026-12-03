@@ -16,6 +16,7 @@ export {
   granularityCode,
   toDate,
   GRANULARITIES,
+  DEFAULT_GRANULARITIES,
 } from './lib/time/granularity';
 export {
   generateSteps,

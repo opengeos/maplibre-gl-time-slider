@@ -10,7 +10,7 @@ import type { FeatureCollection } from 'geojson';
 /**
  * Time granularity used for stepping and axis tick generation.
  */
-export type Granularity = 'hour' | 'day' | 'month' | 'year';
+export type Granularity = 'second' | 'minute' | 'hour' | 'day' | 'month' | 'year';
 
 /**
  * Resolves a date to a URL string. Used as an escape hatch when a simple token
@@ -427,7 +427,8 @@ export interface TimeSliderOptions {
 
   /**
    * Granularities offered as zoom pills.
-   * @default ['hour', 'day', 'month', 'year']
+   * @default ['hour', 'day', 'month', 'year'], plus the active granularity
+   *   when it is `'minute'` or `'second'`
    */
   granularities?: Granularity[];
 

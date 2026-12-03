@@ -19,6 +19,30 @@ describe('addUnits', () => {
     );
   });
 
+  it('advances seconds and minutes, rolling over larger units', () => {
+    expect(addUnits(d('2024-01-01T00:00:00Z'), 'minute', 5).toISOString()).toBe(
+      '2024-01-01T00:05:00.000Z'
+    );
+    expect(addUnits(d('2024-01-01T23:59:00Z'), 'minute', 1).toISOString()).toBe(
+      '2024-01-02T00:00:00.000Z'
+    );
+    expect(addUnits(d('2024-01-01T00:00:00Z'), 'second', 30).toISOString()).toBe(
+      '2024-01-01T00:00:30.000Z'
+    );
+    expect(addUnits(d('2023-12-31T23:59:59Z'), 'second', 1).toISOString()).toBe(
+      '2024-01-01T00:00:00.000Z'
+    );
+  });
+
+  it('handles negative amounts for seconds and minutes', () => {
+    expect(addUnits(d('2024-01-01T00:00:00Z'), 'minute', -1).toISOString()).toBe(
+      '2023-12-31T23:59:00.000Z'
+    );
+    expect(addUnits(d('2024-01-01T00:00:00Z'), 'second', -90).toISOString()).toBe(
+      '2023-12-31T23:58:30.000Z'
+    );
+  });
+
   it('handles negative amounts and leap years', () => {
     expect(addUnits(d('2024-03-01T00:00:00Z'), 'day', -1).toISOString()).toBe(
       '2024-02-29T00:00:00.000Z'
@@ -52,6 +76,10 @@ describe('addUnits', () => {
 describe('floorToGranularity', () => {
   it('floors to the start of the unit in UTC', () => {
     const date = d('2024-04-18T13:45:30Z');
+    expect(floorToGranularity(d('2024-04-18T13:45:30.250Z'), 'second').toISOString()).toBe(
+      '2024-04-18T13:45:30.000Z'
+    );
+    expect(floorToGranularity(date, 'minute').toISOString()).toBe('2024-04-18T13:45:00.000Z');
     expect(floorToGranularity(date, 'hour').toISOString()).toBe('2024-04-18T13:00:00.000Z');
     expect(floorToGranularity(date, 'day').toISOString()).toBe('2024-04-18T00:00:00.000Z');
     expect(floorToGranularity(date, 'month').toISOString()).toBe('2024-04-01T00:00:00.000Z');
@@ -61,6 +89,8 @@ describe('floorToGranularity', () => {
 
 describe('granularityCode', () => {
   it('maps each granularity to a single letter', () => {
+    expect(granularityCode('second')).toBe('s');
+    expect(granularityCode('minute')).toBe('m');
     expect(granularityCode('hour')).toBe('H');
     expect(granularityCode('day')).toBe('D');
     expect(granularityCode('month')).toBe('M');

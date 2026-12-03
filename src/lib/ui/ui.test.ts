@@ -858,13 +858,13 @@ describe('layersPopover', () => {
     const checks = section.querySelectorAll(
       '.ts-check-group input[type="checkbox"]'
     ) as unknown as HTMLInputElement[];
-    expect(checks).toHaveLength(4);
-    // All four start checked (the mock offers all granularities).
-    expect([...checks].every((c) => c.checked)).toBe(true);
+    expect(checks).toHaveLength(6);
+    // The four default granularities start checked; second and minute are opt-in.
+    expect([...checks].map((c) => c.checked)).toEqual([false, false, true, true, true, true]);
 
     // Unchecking 'hour' applies the remaining three in canonical order.
-    checks[0].checked = false;
-    checks[0].dispatchEvent(new Event('change'));
+    checks[2].checked = false;
+    checks[2].dispatchEvent(new Event('change'));
     expect(setGranularities).toHaveBeenCalledWith(['day', 'month', 'year']);
 
     popover.destroy();

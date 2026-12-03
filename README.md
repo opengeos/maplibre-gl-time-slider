@@ -12,7 +12,7 @@ A MapLibre GL JS plugin for visualizing time series raster and vector data with 
 ## Features
 
 - Full-width, bottom-docked timeline inspired by [NASA Worldview](https://worldview.earthdata.nasa.gov/) that **reserves its own row** (the map shrinks above it, so nothing is overlaid) and **collapses** to a corner toggle
-- Continuous **date range + interval** time model with hour / day / month / year granularities, or an explicit **`dates` list** for irregularly spaced data — only real dates get a tick, so a sparse archive stops rendering as a wall of no-data steps
+- Continuous **date range + interval** time model with second / minute / hour / day / month / year granularities, or an explicit **`dates` list** for irregularly spaced data — only real dates get a tick, so a sparse archive stops rendering as a wall of no-data steps
 - Scrubbable, zoomable axis with a draggable marker and play / pause / loop / speed controls
 - The plugin **manages map layers for you** through built-in data adapters:
   - **COG** via TiTiler (colormap + rescale)
@@ -296,7 +296,7 @@ objects, parseable strings, or epoch milliseconds. Dates falling in the same
 granularity unit collapse to a single step, keeping the earliest timestamp: a
 catalog that reports one record per tile gives several timestamps seconds apart
 for one acquisition, and at day granularity that is one step, not a run of
-identical ticks. Raise the granularity to `'hour'` if sub-day steps are real.
+identical ticks. Raise the granularity to `'hour'` (or `'minute'` / `'second'`) if sub-day steps are real.
 
 ### Where the dates come from
 
@@ -409,14 +409,14 @@ Main control class implementing MapLibre's `IControl` interface.
 | `endDate` | `Date \| string` | current date | Inclusive range end. Omit it to leave the range open: it defaults to the current date, and a persisted config (`getConfig`) leaves it out so a restored timeline re-resolves to the then-current date and always reaches the latest data. With `dates`, an upper clip on the list |
 | `dates` | `Array<Date \| string \| number>` | - | Explicit dates to step through, for irregularly spaced data — see [Irregular dates](#irregular-dates-hiding-no-data-steps) |
 | `interval` | `number` | `1` | Steps between marker positions: granularity units, or entries of `dates` |
-| `granularity` | `'hour' \| 'day' \| 'month' \| 'year'` | `'day'` | Active granularity |
-| `granularities` | `Granularity[]` | all four | Granularities offered as zoom pills |
+| `granularity` | `'second' \| 'minute' \| 'hour' \| 'day' \| 'month' \| 'year'` | `'day'` | Active granularity. `interval` counts these units, so `granularity: 'minute'` with `interval: 5` steps every 5 minutes |
+| `granularities` | `Granularity[]` | `['hour', 'day', 'month', 'year']`, plus the active `granularity` | Granularities offered as zoom pills. Add `'minute'` / `'second'` (pills `m` / `s`) to opt in to sub-hour steps |
 | `initialDate` | `Date \| string` | `startDate` | Date the marker starts at |
 | `speed` | `number` | `1000` | Playback speed in ms per step |
 | `loop` | `boolean` | `true` | Whether playback loops |
 | `autoPlay` | `boolean` | `false` | Start playback automatically once the control is added to the map |
 | `theme` | `'auto' \| 'light' \| 'dark'` | `'auto'` | Color theme |
-| `dateFormat` | `string` | by granularity | Token format for the marker's date label. Defaults to a granularity-appropriate format (hour→`YYYY MMM DD HH:00`, day→`YYYY MMM DD`, month→`MMM YYYY`, year→`YYYY`) |
+| `dateFormat` | `string` | by granularity | Token format for the marker's date label. Defaults to a granularity-appropriate format (second→`YYYY MMM DD HH:mm:ss`, minute→`YYYY MMM DD HH:mm`, hour→`YYYY MMM DD HH:00`, day→`YYYY MMM DD`, month→`MMM YYYY`, year→`YYYY`) |
 | `collapsible` | `boolean` | `true` | Show a corner toggle button to collapse/expand the dock |
 | `collapsed` | `boolean` | `false` | Start with the dock collapsed (hidden) |
 | `className` | `string` | - | Extra CSS class on the dock |

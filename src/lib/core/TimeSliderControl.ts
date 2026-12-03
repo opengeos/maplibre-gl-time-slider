@@ -8,7 +8,7 @@ import type {
   TimeSliderOptions,
   TimeSliderState,
 } from './types';
-import { GRANULARITIES, toDate } from '../time/granularity';
+import { DEFAULT_GRANULARITIES, GRANULARITIES, toDate } from '../time/granularity';
 import { clipDates, collapseByUnit, normalizeDates } from '../time/dateList';
 import { fetchDateList } from '../time/dateSource';
 import { createTimeScale, type TimeScale } from '../time/scale';
@@ -194,7 +194,11 @@ export class TimeSliderControl implements IControl, DockController {
     this._state.currentDate = this._scale.snap(initial);
 
     this._options = {
-      granularities: options.granularities ?? GRANULARITIES,
+      // The default pills leave out the sub-hour units, but always offer the
+      // active one so a `granularity: 'minute'` timeline shows its own pill.
+      granularities:
+        options.granularities ??
+        GRANULARITIES.filter((g) => g === granularity || DEFAULT_GRANULARITIES.includes(g)),
       dateFormat: options.dateFormat,
       theme: options.theme ?? 'auto',
       className: options.className,
@@ -371,6 +375,10 @@ export class TimeSliderControl implements IControl, DockController {
    */
   private _defaultDateFormat(): string {
     switch (this._state.granularity) {
+      case 'second':
+        return 'YYYY MMM DD HH:mm:ss';
+      case 'minute':
+        return 'YYYY MMM DD HH:mm';
       case 'hour':
         return 'YYYY MMM DD HH:00';
       case 'day':
@@ -775,7 +783,7 @@ export class TimeSliderControl implements IControl, DockController {
 
   /**
    * Sets which granularities are offered as zoom pills, rebuilding them live.
-   * The set is kept in canonical order (hour, day, month, year); empty input is
+   * The set is kept in canonical order (second, minute, hour, day, month, year); empty input is
    * ignored. If the active granularity is dropped, it switches to the first
    * remaining one.
    *

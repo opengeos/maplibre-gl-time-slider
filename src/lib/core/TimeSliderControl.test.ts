@@ -105,6 +105,37 @@ describe('TimeSliderControl state', () => {
     expect(control.getDateFormat()).toBe('MMM YYYY');
   });
 
+  it('derives sub-hour date formats and steps by minutes', () => {
+    const { control } = mount({
+      startDate: '2024-04-18T00:00:00Z',
+      endDate: '2024-04-18T03:00:00Z',
+      granularity: 'minute',
+      interval: 5,
+    });
+    expect(control.getDateFormat()).toBe('YYYY MMM DD HH:mm');
+    expect(iso(control.getCurrentDate())).toBe('2024-04-18T00:00:00.000Z');
+    control.next();
+    expect(iso(control.getCurrentDate())).toBe('2024-04-18T00:05:00.000Z');
+    control.next();
+    expect(iso(control.getCurrentDate())).toBe('2024-04-18T00:10:00.000Z');
+    control.prev();
+    expect(iso(control.getCurrentDate())).toBe('2024-04-18T00:05:00.000Z');
+    control.setGranularity('second');
+    expect(control.getDateFormat()).toBe('YYYY MMM DD HH:mm:ss');
+  });
+
+  it('offers only the original four granularities as pills by default', () => {
+    const { control } = mount();
+    expect(control.getGranularities()).toEqual(['hour', 'day', 'month', 'year']);
+    control.setGranularities(['second', 'minute', 'day']);
+    expect(control.getGranularities()).toEqual(['second', 'minute', 'day']);
+  });
+
+  it('adds an active sub-hour granularity to the default pills', () => {
+    const { control } = mount({ granularity: 'minute' });
+    expect(control.getGranularities()).toEqual(['minute', 'hour', 'day', 'month', 'year']);
+  });
+
   it('uses an explicit dateFormat over the granularity default', () => {
     const control = new TimeSliderControl({ ...BASE, granularity: 'hour', dateFormat: 'YYYY' });
     expect(control.getDateFormat()).toBe('YYYY');

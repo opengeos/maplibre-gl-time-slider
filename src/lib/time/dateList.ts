@@ -9,6 +9,8 @@ import { type Tick } from './ticks';
  * repeating the year on every label.
  */
 const ORDINAL_LABEL: Record<Granularity, { short: string; long: string }> = {
+  second: { short: 'MMM DD HH:mm:ss', long: 'YYYY MMM DD HH:mm:ss' },
+  minute: { short: 'MMM DD HH:mm', long: 'YYYY MMM DD HH:mm' },
   hour: { short: 'MMM DD HH:00', long: 'YYYY MMM DD HH:00' },
   day: { short: 'MMM DD', long: 'YYYY MMM DD' },
   month: { short: 'MMM', long: 'YYYY MMM' },

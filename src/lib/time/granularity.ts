@@ -3,16 +3,27 @@ import type { Granularity } from '../core/types';
 /**
  * Ordered list of supported granularities, coarsest-last.
  */
-export const GRANULARITIES: Granularity[] = ['hour', 'day', 'month', 'year'];
+export const GRANULARITIES: Granularity[] = ['second', 'minute', 'hour', 'day', 'month', 'year'];
+
+/**
+ * Granularities offered as zoom pills when the `granularities` option is
+ * omitted. The sub-hour units are opt-in so existing timelines look unchanged.
+ */
+export const DEFAULT_GRANULARITIES: Granularity[] = ['hour', 'day', 'month', 'year'];
 
 /**
  * Single-character label for a granularity, used by the zoom pills.
  *
  * @param granularity - The granularity
- * @returns A one-letter code (H, D, M, Y)
+ * @returns A one-letter code (s, m, H, D, M, Y); lowercase `m` is minutes and
+ *   uppercase `M` is months
  */
 export function granularityCode(granularity: Granularity): string {
   switch (granularity) {
+    case 'second':
+      return 's';
+    case 'minute':
+      return 'm';
     case 'hour':
       return 'H';
     case 'day':
@@ -48,6 +59,12 @@ export function toDate(value: Date | string): Date {
 export function addUnits(date: Date, granularity: Granularity, amount: number): Date {
   const d = new Date(date.getTime());
   switch (granularity) {
+    case 'second':
+      d.setTime(d.getTime() + amount * 1000);
+      break;
+    case 'minute':
+      d.setTime(d.getTime() + amount * 60_000);
+      break;
     case 'hour':
       d.setUTCHours(d.getUTCHours() + amount);
       break;
@@ -91,8 +108,12 @@ function addMonths(d: Date, months: number): void {
  */
 export function floorToGranularity(date: Date, granularity: Granularity): Date {
   const d = new Date(date.getTime());
-  // Always zero out sub-hour precision, then progressively floor coarser fields.
-  d.setUTCMinutes(0, 0, 0);
+  // Zero out milliseconds, then progressively floor coarser fields.
+  d.setUTCMilliseconds(0);
+  if (granularity === 'second') return d;
+  d.setUTCSeconds(0);
+  if (granularity === 'minute') return d;
+  d.setUTCMinutes(0);
   if (granularity === 'hour') return d;
   d.setUTCHours(0);
   if (granularity === 'day') return d;
